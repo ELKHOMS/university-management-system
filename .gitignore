@@ -6,3 +6,4 @@ staticfiles/
 .venv/
 .ruff_cache/
 *.log
+browser-demo/dist/

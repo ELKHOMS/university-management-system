@@ -19,4 +19,6 @@ jobs:
       - run: ruff check .
       - run: python manage.py makemigrations --check --dry-run
       - run: python manage.py test tests
+      - name: Browser demo bridge
+        run: python browser-demo/test_bridge.py
       - run: python manage.py migrate && python manage.py seed_demo --students 60
