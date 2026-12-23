@@ -1,0 +1,18 @@
+:root { --brand: #1e3a8a; --brand-2: #2563eb; }
+body { background: #f4f6fb; }
+.sidebar { width: 240px; min-height: 100vh; background: var(--brand); }
+.sidebar .nav-link { color: #c7d2fe; border-radius: .5rem; padding: .5rem .75rem; }
+.sidebar .nav-link:hover, .sidebar .nav-link.active { color: #fff; background: rgba(255,255,255,.12); }
+.sidebar .brand { color: #fff; font-weight: 700; letter-spacing: .3px; }
+.sidebar .section-label { color: #93a3d6; font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; margin: 1rem .75rem .25rem; }
+.kpi { border: 0; border-radius: .9rem; box-shadow: 0 1px 2px rgba(15,23,42,.06); }
+.kpi .value { font-size: 1.7rem; font-weight: 700; color: #0f172a; }
+.kpi .label { color: #64748b; font-size: .85rem; }
+.card { border: 0; border-radius: .9rem; box-shadow: 0 1px 2px rgba(15,23,42,.06); }
+.card-header { background: #fff; border-bottom: 1px solid #eef2f7; font-weight: 600; border-radius: .9rem .9rem 0 0 !important; }
+.table th { color: #475569; font-weight: 600; font-size: .85rem; white-space: nowrap; }
+.bar { height: .5rem; background: #e2e8f0; border-radius: 1rem; overflow: hidden; }
+.bar > span { display: block; height: 100%; background: var(--brand-2); }
+.timetable .slot { border-left: 4px solid var(--brand-2); background: #eff6ff; border-radius: .5rem; padding: .5rem .75rem; margin-bottom: .5rem; }
+.login-wrap { min-height: 100vh; background: linear-gradient(135deg, #1e3a8a, #2563eb); }
+@media (max-width: 991px) { .sidebar { width: 100%; min-height: auto; } }

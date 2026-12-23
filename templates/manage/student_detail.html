@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load ui %}{% block title %}{{ s.user.get_full_name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div><h1 class="h4 mb-0">{{ s.user.get_full_name }}</h1><div class="text-muted small">{{ s.student_number }} · {{ s.department.name }} · since {{ s.enrollment_year }} · {{ s.get_status_display }} · {{ s.user.email }}</div></div>
+  <div><a class="btn btn-sm btn-outline-primary" href="{% url 'manage:student_update' s.pk %}">Edit</a> <a class="btn btn-sm btn-primary" href="{% url 'manage:student_transcript' s.pk %}">Transcript PDF</a></div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="card kpi p-3"><div class="label">Cumulative GPA</div><div class="value">{{ cgpa|dash }}</div></div></div>
+  <div class="col-md-4"><div class="card kpi p-3"><div class="label">Credits earned</div><div class="value">{{ credits }}</div></div></div>
+</div>
+<div class="card"><div class="table-responsive"><table class="table mb-0 align-middle"><thead><tr><th>Term</th><th>Course</th><th>Credits</th><th>Status</th><th>Mark</th><th>Grade</th><th>Attendance</th></tr></thead><tbody>
+{% for e in enrollments %}<tr><td>{{ e.section.term }}</td><td>{{ e.section.course }}</td><td>{{ e.section.course.credits }}</td><td>{{ e.get_status_display }}</td><td>{{ e.final_mark|dash }}</td>
+<td>{% if e.letter %}<span class="badge text-bg-{{ e.letter|grade_class }}">{{ e.letter }}</span>{% else %}–{% endif %}</td>
+<td>{% for k, v in attendance.items %}{% if k == e.pk %}<span class="badge text-bg-{{ v|rate_class }}">{{ v|pct }}</span>{% endif %}{% endfor %}</td></tr>
+{% empty %}<tr><td colspan="7" class="text-muted">No registrations.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

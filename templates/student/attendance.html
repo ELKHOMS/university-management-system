@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% load ui %}{% block title %}Attendance{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Attendance · {{ term }}</h1>
+<div class="row g-3">{% for r in rows %}<div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-header d-flex justify-content-between"><span>{{ r.e.section.course.code }}</span><span class="badge text-bg-{{ r.rate|rate_class }}">{{ r.rate|pct }}</span></div>
+<div class="card-body small"><div class="mb-2">{{ r.e.section.course.title }} · {{ r.absent }} absence{{ r.absent|pluralize:"s" }}</div>
+{% for a in r.records|slice:":8" %}<div class="d-flex justify-content-between"><span>{{ a.session.date|date:"D d M" }}</span><span>{{ a.get_status_display }}</span></div>{% empty %}<div class="text-muted">No sessions recorded yet.</div>{% endfor %}</div></div></div>
+{% empty %}<p class="text-muted">No courses this term.</p>{% endfor %}</div>
+<p class="small text-muted mt-3">Below 75% attendance shows in red and is flagged to the faculty.</p>
+{% endblock %}

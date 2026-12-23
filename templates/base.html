@@ -1,0 +1,56 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}University{% endblock %} · Demo University</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+{% if user.is_authenticated %}
+<div class="d-lg-flex">
+  <nav class="sidebar p-3 flex-shrink-0">
+    <div class="brand fs-5 mb-1">🎓 Demo University</div>
+    <div class="small text-white-50 mb-3">{{ user.get_full_name|default:user.username }} · {% if user.is_superuser %}Admin{% else %}{{ user.get_role_display }}{% endif %}</div>
+    {% with p=request.path %}
+    <ul class="nav flex-column">
+    {% if user.is_superuser or user.role == "admin" %}
+      <li><a class="nav-link {% if p == '/manage/' %}active{% endif %}" href="{% url 'manage:dashboard' %}">Dashboard</a></li>
+      <div class="section-label">People</div>
+      <li><a class="nav-link {% if '/manage/students' in p %}active{% endif %}" href="{% url 'manage:student_list' %}">Students</a></li>
+      <li><a class="nav-link {% if '/manage/instructors' in p %}active{% endif %}" href="{% url 'manage:instructor_list' %}">Instructors</a></li>
+      <div class="section-label">Academics</div>
+      <li><a class="nav-link {% if '/manage/departments' in p %}active{% endif %}" href="{% url 'manage:department_list' %}">Departments</a></li>
+      <li><a class="nav-link {% if '/manage/courses' in p %}active{% endif %}" href="{% url 'manage:course_list' %}">Courses</a></li>
+      <li><a class="nav-link {% if '/manage/sections' in p %}active{% endif %}" href="{% url 'manage:section_list' %}">Sections</a></li>
+      <li><a class="nav-link {% if '/manage/terms' in p %}active{% endif %}" href="{% url 'manage:term_list' %}">Terms</a></li>
+      <div class="section-label">Oversight</div>
+      <li><a class="nav-link {% if '/manage/reports' in p %}active{% endif %}" href="{% url 'manage:reports' %}">Reports</a></li>
+      <li><a class="nav-link {% if '/manage/audit' in p %}active{% endif %}" href="{% url 'manage:audit' %}">Audit log</a></li>
+    {% elif user.role == "instructor" %}
+      <li><a class="nav-link {% if p == '/instructor/' %}active{% endif %}" href="{% url 'instructor:dashboard' %}">My sections</a></li>
+    {% else %}
+      <li><a class="nav-link {% if p == '/student/' %}active{% endif %}" href="{% url 'student:dashboard' %}">Dashboard</a></li>
+      <li><a class="nav-link {% if 'timetable' in p %}active{% endif %}" href="{% url 'student:timetable' %}">Timetable</a></li>
+      <li><a class="nav-link {% if 'register' in p %}active{% endif %}" href="{% url 'student:register' %}">Course registration</a></li>
+      <li><a class="nav-link {% if 'grades' in p %}active{% endif %}" href="{% url 'student:grades' %}">Grades</a></li>
+      <li><a class="nav-link {% if '/student/attendance' in p %}active{% endif %}" href="{% url 'student:attendance' %}">Attendance</a></li>
+    {% endif %}
+      <div class="section-label">Account</div>
+      <li><a class="nav-link {% if 'notifications' in p %}active{% endif %}" href="{% url 'notifications' %}">Notifications {% if unread_notifications %}<span class="badge bg-warning text-dark">{{ unread_notifications }}</span>{% endif %}</a></li>
+      <li><a class="nav-link" href="{% url 'password_change' %}">Change password</a></li>
+      <li><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="nav-link btn btn-link text-start w-100">Sign out</button></form></li>
+    </ul>
+    {% endwith %}
+  </nav>
+  <main class="flex-grow-1 p-3 p-lg-4">
+    {% include "partials/messages.html" %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% else %}
+  {% block public %}{% endblock %}
+{% endif %}
+<script src="{% static 'vendor/bootstrap.bundle.min.js' %}"></script>
+</body>
+</html>

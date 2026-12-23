@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load ui %}{% block title %}My dashboard{% endblock %}
+{% block content %}
+<h1 class="h4 mb-0">Hello, {{ me.user.first_name }}</h1><div class="small text-muted mb-3">{{ me.student_number }} · {{ me.department.name }} · {{ term|default:"" }}</div>
+{% if probation %}<div class="alert alert-warning">Your cumulative GPA is below 2.0, so you are on academic probation. Talk to your academic advisor about your course load.</div>{% endif %}
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3"><div class="card kpi p-3"><div class="label">Cumulative GPA</div><div class="value">{{ cgpa|dash }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="card kpi p-3"><div class="label">Credits earned</div><div class="value">{{ credits }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="card kpi p-3"><div class="label">Courses this term</div><div class="value">{{ current|length }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="card kpi p-3"><div class="label">Credits this term</div><div class="value">{{ term_credits }}</div></div></div>
+</div>
+<div class="row g-3">
+<div class="col-xl-8"><div class="card"><div class="card-header d-flex justify-content-between"><span>This term</span><a class="small" href="{% url 'student:transcript' %}">Download transcript (PDF)</a></div>
+<div class="table-responsive"><table class="table mb-0 align-middle"><thead><tr><th>Course</th><th>Schedule</th><th>Instructor</th><th>Mark so far</th><th>Attendance</th></tr></thead><tbody>
+{% for e in current %}<tr><td>{{ e.section.course.code }} <div class="small text-muted">{{ e.section.course.title }}</div></td><td class="small">{{ e.section.schedule_text }}<div class="text-muted">{{ e.section.room }}</div></td>
+<td class="small">{{ e.section.instructor.user.get_full_name|default:"TBA" }}</td><td>{% if e.letter %}<span class="badge text-bg-{{ e.letter|grade_class }}">{{ e.letter }}</span> {% endif %}{{ e.running|dash }}</td>
+<td><span class="badge text-bg-{{ e.rate|rate_class }}">{{ e.rate|pct }}</span></td></tr>
+{% empty %}<tr><td colspan="5" class="text-muted">You have no courses this term. <a href="{% url 'student:register' %}">Register</a></td></tr>{% endfor %}</tbody></table></div></div></div>
+<div class="col-xl-4"><div class="card"><div class="card-header d-flex justify-content-between"><span>Notifications</span><a class="small" href="{% url 'notifications' %}">All</a></div><ul class="list-group list-group-flush small">
+{% for n in notifications %}<li class="list-group-item">{% if not n.is_read %}<b>{% endif %}{{ n.title }}{% if not n.is_read %}</b>{% endif %}<div class="text-muted">{{ n.created_at|timesince }} ago</div></li>{% empty %}<li class="list-group-item text-muted">Nothing new.</li>{% endfor %}</ul></div></div>
+</div>
+{% endblock %}

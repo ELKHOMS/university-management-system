@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}Course registration{% endblock %}
+{% block content %}
+<h1 class="h4 mb-0">Course registration</h1>
+{% if not term %}<p class="text-muted mt-3">Registration is closed right now.</p>{% else %}
+<div class="small text-muted mb-3">{{ term }} · you have {{ load_credits }} of {{ max_credits }} credits</div>
+{% if load %}<div class="card mb-3"><div class="card-header">Your registrations</div><ul class="list-group list-group-flush">
+{% for e in load %}<li class="list-group-item d-flex justify-content-between align-items-center"><span>{{ e.section.course.code }}-{{ e.section.number }} {{ e.section.course.title }} <span class="small text-muted">{{ e.section.course.credits }} cr · {{ e.section.schedule_text }}</span></span>
+<form method="post" action="{% url 'student:drop' e.pk %}" onsubmit="return confirm('Drop this course?');">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Drop</button></form></li>{% endfor %}</ul></div>{% endif %}
+<form class="row g-2 mb-3"><div class="col-md-5"><input class="form-control form-control-sm" name="q" value="{{ q }}" placeholder="Search by course code or title"></div><div class="col-auto"><button class="btn btn-sm btn-outline-secondary">Search</button></div></form>
+<div class="card"><div class="table-responsive"><table class="table mb-0 align-middle"><thead><tr><th>Course</th><th>Credits</th><th>Schedule</th><th>Instructor</th><th>Seats</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.s.course.code }}-{{ r.s.number }} <div class="small text-muted">{{ r.s.course.title }}{% if r.s.course.prerequisites.all %} · needs {% for p in r.s.course.prerequisites.all %}{{ p.code }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}</div></td>
+<td>{{ r.s.course.credits }}</td><td class="small">{{ r.s.schedule_text }}</td><td class="small">{{ r.s.instructor.user.get_full_name|default:"TBA" }}</td><td>{{ r.s.seats_left }} / {{ r.s.capacity }}</td>
+<td class="text-end">{% if r.mine %}<span class="badge text-bg-success">Registered</span>{% elif r.reason %}<span class="small text-muted">{{ r.reason }}</span>{% else %}
+<form method="post" action="{% url 'student:enroll' r.s.pk %}">{% csrf_token %}<button class="btn btn-sm btn-primary">Register</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6" class="text-muted">No sections found.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endif %}
+{% endblock %}

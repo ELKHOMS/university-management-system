@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}My sections{% endblock %}
+{% block content %}
+<h1 class="h4 mb-0">Welcome, {{ me }}</h1><div class="text-muted small mb-3">{{ me.department.name }} · {{ term|default:"no current term" }}</div>
+{% if today_classes %}<div class="card mb-3"><div class="card-header">Today's classes</div><ul class="list-group list-group-flush">
+{% for m, s in today_classes %}<li class="list-group-item d-flex justify-content-between"><span><b>{{ m.start_time|time:"H:i" }}–{{ m.end_time|time:"H:i" }}</b> {{ s.course.code }}-{{ s.number }} {{ s.course.title }} · {{ s.room }}</span>
+<a class="btn btn-sm btn-outline-primary" href="{% url 'instructor:attendance' s.pk %}">Take attendance</a></li>{% endfor %}</ul></div>{% endif %}
+<div class="row g-3">
+{% for s in sections %}
+<div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+  <div class="d-flex justify-content-between"><h2 class="h6 mb-1">{{ s.course.code }}-{{ s.number }}</h2>{% if s.grades_finalized %}<span class="badge text-bg-success">Grades final</span>{% endif %}</div>
+  <div class="mb-2">{{ s.course.title }}</div>
+  <div class="small text-muted">{{ s.schedule_text|default:"No meetings set" }} · {{ s.room }}</div>
+  <div class="small text-muted">{{ s.enrolled_count }} / {{ s.capacity }} students · assessments {{ s.weight_total|floatformat:0 }}% of 100%</div>
+  <div class="small text-muted">Last attendance: {{ s.last_session.date|date:"d M"|default:"none yet" }}</div>
+  <a class="btn btn-sm btn-primary mt-2" href="{% url 'instructor:section' s.pk %}">Open</a>
+</div></div></div>
+{% empty %}<p class="text-muted">You have no sections this term.</p>{% endfor %}
+</div>
+{% if past_sections %}<h2 class="h6 mt-4">Earlier terms</h2><ul class="small">{% for s in past_sections %}<li><a href="{% url 'instructor:section' s.pk %}">{{ s }}</a></li>{% endfor %}</ul>{% endif %}
+{% endblock %}

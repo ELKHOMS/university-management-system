@@ -1,0 +1,25 @@
+# Local stack: PostgreSQL + the app. Demo credentials only; change them for any real use.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: university
+      POSTGRES_USER: university
+      POSTGRES_PASSWORD: university
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U university"]
+      interval: 3s
+      retries: 10
+  web:
+    build: .
+    environment:
+      DJANGO_DEBUG: "1"
+      DJANGO_SECRET_KEY: local-compose-only
+      DATABASE_URL: postgres://university:university@db:5432/university
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+    ports: ["8000:8000"]
+    depends_on:
+      db: {condition: service_healthy}
+volumes:
+  pgdata:

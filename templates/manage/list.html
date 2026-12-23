@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% load ui %}{% block title %}{{ entity }}s{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">{{ entity }}s <span class="text-muted fs-6">({{ paginator.count|default:object_list|length }})</span></h1>
+  <a class="btn btn-primary btn-sm" href="{% url 'manage:'|add:url_base|add:'_create' %}">Add {{ entity|lower }}</a>
+</div>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-4"><input class="form-control form-control-sm" name="q" value="{{ q }}" placeholder="Search"></div>
+  {% for param, label, choices, current in filters %}
+  <div class="col-md-3"><select name="{{ param }}" class="form-select form-select-sm"><option value="">All {{ label|lower }}s</option>
+    {% for v, t in choices %}<option value="{{ v }}" {% if current == v|stringformat:"s" %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+  {% endfor %}
+  <div class="col-auto"><button class="btn btn-sm btn-outline-secondary">Filter</button></div>
+</form>
+<div class="card"><div class="table-responsive"><table class="table table-hover mb-0 align-middle">
+  <thead><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}<th></th></tr></thead>
+  <tbody>
+  {% for obj, cells in rows %}<tr>
+    {% for c in cells %}<td>{% if forloop.first and url_base == "student" %}<a href="{% url 'manage:student_detail' obj.pk %}">{{ c }}</a>{% else %}{{ c|boolicon|dash }}{% endif %}</td>{% endfor %}
+    <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-primary" href="{% url 'manage:'|add:url_base|add:'_update' obj.pk %}">Edit</a>
+      <a class="btn btn-sm btn-outline-danger" href="{% url 'manage:'|add:url_base|add:'_delete' obj.pk %}">Delete</a></td>
+  </tr>{% empty %}<tr><td colspan="{{ headers|length|add:1 }}" class="text-muted">Nothing found.</td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% include "partials/pagination.html" %}
+{% endblock %}

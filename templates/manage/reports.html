@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load ui %}{% block title %}Reports{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Reports</h1>
+<div class="card mb-3"><div class="card-body"><form class="row g-2 align-items-end" action="{% url 'manage:export_enrolments' %}">
+  <div class="col-md-4"><label class="form-label small">Term</label><select class="form-select" name="term">{% for t in terms %}<option value="{{ t.pk }}" {% if t.is_current %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+  <div class="col-auto"><button class="btn btn-primary">Download enrolments and course performance (Excel)</button></div></form></div></div>
+<div class="row g-3">
+<div class="col-xl-7"><div class="card"><div class="card-header">Course performance (all completed terms)</div><div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Course</th><th>Graded</th><th>Average mark</th><th>Pass rate</th></tr></thead><tbody>
+{% for c in performance %}<tr><td>{{ c.code }} <span class="small text-muted">{{ c.title }}</span></td><td>{{ c.students }}</td><td>{{ c.avg_mark|floatformat:1 }}</td><td>{{ c.pass_rate|pct }}</td></tr>{% empty %}<tr><td colspan="4" class="text-muted">No final grades yet.</td></tr>{% endfor %}
+</tbody></table></div></div></div>
+<div class="col-xl-5"><div class="card"><div class="card-header">Students needing attention ({{ at_risk|length }})</div><div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Student</th><th>CGPA</th><th>Low attendance</th></tr></thead><tbody>
+{% for r in at_risk %}<tr><td><a href="{% url 'manage:student_detail' r.student.pk %}">{{ r.student.user.get_full_name }}</a></td><td>{{ r.cgpa|dash }}</td><td class="small">{{ r.low_attendance|join:", "|default:"–" }}</td></tr>{% empty %}<tr><td colspan="3" class="text-muted">None.</td></tr>{% endfor %}
+</tbody></table></div></div></div></div>
+{% endblock %}

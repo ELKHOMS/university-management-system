@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load ui %}{% block title %}Grades{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h4 mb-0">Grades</h1><a class="btn btn-sm btn-primary" href="{% url 'student:transcript' %}">Transcript (PDF)</a></div>
+<div class="row g-3 mb-3"><div class="col-6 col-lg-3"><div class="card kpi p-3"><div class="label">Cumulative GPA</div><div class="value">{{ cgpa|dash }}</div></div></div>
+<div class="col-6 col-lg-3"><div class="card kpi p-3"><div class="label">Credits earned</div><div class="value">{{ credits }}</div></div></div></div>
+{% for b in blocks %}<div class="card mb-3"><div class="card-header d-flex justify-content-between"><span>{{ b.term }}</span><span class="small text-muted">Term GPA {{ b.gpa|dash }}</span></div>
+<div class="table-responsive"><table class="table mb-0 align-middle"><thead><tr><th>Course</th><th>Assessments</th><th>Mark</th><th>Grade</th></tr></thead><tbody>
+{% for r in b.rows %}<tr><td>{{ r.e.section.course.code }} <div class="small text-muted">{{ r.e.section.course.title }} · {{ r.e.section.course.credits }} cr</div></td>
+<td class="small">{% for x, m in r.exams %}{{ x.title }}: {% if m is not None %}{{ m|floatformat:1 }}/{{ x.max_mark|floatformat:0 }}{% else %}–{% endif %}{% if not forloop.last %} · {% endif %}{% empty %}–{% endfor %}</td>
+<td>{{ r.running|dash }}{% if r.e.status == "enrolled" and r.running is not None %} <span class="small text-muted">so far</span>{% endif %}</td>
+<td>{% if r.e.letter %}<span class="badge text-bg-{{ r.e.letter|grade_class }}">{{ r.e.letter }}</span>{% else %}–{% endif %}</td></tr>{% endfor %}</tbody></table></div></div>
+{% empty %}<p class="text-muted">No grades yet.</p>{% endfor %}
+<p class="small text-muted">Scale: A 90+, A- 85, B+ 80, B 75, B- 70, C+ 65, C 60, D 50, F below 50. If you repeat a course, only the latest attempt counts in your GPA.</p>
+{% endblock %}

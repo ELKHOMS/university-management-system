@@ -1,0 +1,40 @@
+{% extends "base.html" %}{% load ui %}{% block title %}Admin dashboard{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div><h1 class="h4 mb-0">University overview</h1><div class="text-muted small">Current term: {{ term|default:"none set" }}</div></div>
+  <a class="btn btn-outline-primary btn-sm" href="{% url 'manage:export_enrolments' %}">Export enrolments (Excel)</a>
+</div>
+<div class="row g-3 mb-3">
+  {% for label, value in counts.items %}
+  <div class="col-6 col-md-4 col-xl"><div class="card kpi p-3"><div class="label">{{ label }}</div><div class="value">{{ value }}</div></div></div>
+  {% endfor %}
+</div>
+<div class="row g-3">
+  <div class="col-xl-6"><div class="card h-100"><div class="card-header">Students by department</div><div class="card-body">
+    {% for d in by_department %}
+    <div class="mb-2"><div class="d-flex justify-content-between small"><span>{{ d.name }}</span><span>{{ d.n_students }} students · {{ d.n_enrolments }} enrolments this term</span></div>
+      <div class="bar"><span style="width: {% widthratio d.n_students max_students 100 %}%"></span></div></div>
+    {% empty %}<p class="text-muted">No departments yet.</p>{% endfor %}
+  </div></div></div>
+  <div class="col-xl-6"><div class="card h-100"><div class="card-header">Students who need attention</div>
+    <div class="table-responsive"><table class="table table-sm mb-0 align-middle">
+      <thead><tr><th>Student</th><th>CGPA</th><th>Low attendance</th></tr></thead><tbody>
+      {% for r in at_risk %}<tr><td><a href="{% url 'manage:student_detail' r.student.pk %}">{{ r.student.user.get_full_name }}</a> <span class="text-muted small">{{ r.student.student_number }}</span></td>
+        <td>{% if r.cgpa is not None %}<span class="badge text-bg-{% if r.cgpa < 2 %}danger{% else %}secondary{% endif %}">{{ r.cgpa }}</span>{% else %}–{% endif %}</td>
+        <td class="small">{{ r.low_attendance|join:", "|default:"–" }}</td></tr>
+      {% empty %}<tr><td colspan="3" class="text-muted">Nobody is on probation or below 75% attendance.</td></tr>{% endfor %}
+      </tbody></table></div>
+    <div class="card-body small text-muted pt-2">Probation is a CGPA below 2.0. Attendance counts present and late; excused sessions are left out.</div>
+  </div></div>
+  <div class="col-xl-6"><div class="card h-100"><div class="card-header">Courses with the lowest pass rate (completed terms)</div>
+    <div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Course</th><th>Graded</th><th>Average</th><th>Pass rate</th></tr></thead><tbody>
+    {% for c in course_performance %}<tr><td>{{ c.code }} <span class="text-muted small">{{ c.title }}</span></td><td>{{ c.students }}</td><td>{{ c.avg_mark|floatformat:1 }}</td><td>{{ c.pass_rate|pct }}</td></tr>
+    {% empty %}<tr><td colspan="4" class="text-muted">No final grades yet.</td></tr>{% endfor %}</tbody></table></div></div></div>
+  <div class="col-xl-6"><div class="card h-100"><div class="card-header d-flex justify-content-between"><span>Recent activity</span><a class="small" href="{% url 'manage:audit' %}">Audit log</a></div>
+    <ul class="list-group list-group-flush small">
+    {% for a in recent %}<li class="list-group-item"><span class="badge text-bg-light">{{ a.action }}</span> {{ a.detail }} <span class="text-muted">· {{ a.user|default:"system" }} · {{ a.created_at|timesince }} ago</span></li>
+    {% empty %}<li class="list-group-item text-muted">Nothing yet.</li>{% endfor %}</ul></div></div>
+  {% if full_sections %}<div class="col-12"><div class="card"><div class="card-header">Full sections this term</div><div class="card-body small">
+    {% for s in full_sections %}<span class="badge text-bg-warning me-1">{{ s.course.code }}-{{ s.number }} ({{ s.n }}/{{ s.capacity }})</span>{% endfor %}</div></div></div>{% endif %}
+</div>
+{% endblock %}

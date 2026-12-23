@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% load ui %}{% block title %}{{ section }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div><h1 class="h4 mb-0">{{ section.course.code }}-{{ section.number }} · {{ section.course.title }}</h1>
+    <div class="small text-muted">{{ section.term }} · {{ section.schedule_text }} · {{ section.room }}</div></div>
+  <div class="d-flex gap-2">
+    {% if not section.grades_finalized %}<a class="btn btn-sm btn-outline-primary" href="{% url 'instructor:attendance' section.pk %}">Take attendance</a>{% endif %}
+    <a class="btn btn-sm btn-outline-secondary" href="{% url 'instructor:roster' section.pk %}">Roster (Excel)</a>
+    {% if not section.grades_finalized %}
+    <form method="post" action="{% url 'instructor:finalize' section.pk %}" onsubmit="return confirm('Publish final grades? Students are notified and marks lock.');">{% csrf_token %}
+      <button class="btn btn-sm btn-success" {% if weight_total != 100 %}disabled title="Weights must total 100%"{% endif %}>Finalize grades</button></form>
+    {% endif %}
+  </div>
+</div>
+<div class="row g-3">
+<div class="col-xl-8"><div class="card"><div class="card-header">Students and marks</div><div class="table-responsive"><table class="table table-sm mb-0 align-middle">
+  <thead><tr><th>Student</th>{% for x in exams %}<th class="text-center">{% if not section.grades_finalized %}<a href="{% url 'instructor:marks' section.pk x.pk %}">{{ x.title }}</a>{% else %}{{ x.title }}{% endif %}<div class="small text-muted fw-normal">/{{ x.max_mark|floatformat:0 }} · {{ x.weight|floatformat:0 }}%</div></th>{% endfor %}<th>{% if section.grades_finalized %}Final{% else %}Running{% endif %}</th><th>Grade</th><th>Attendance</th></tr></thead>
+  <tbody>{% for r in roster %}<tr><td>{{ r.e.student.user.get_full_name }}<div class="small text-muted">{{ r.e.student.student_number }}</div></td>
+    {% for m in r.marks %}<td class="text-center">{{ m|floatformat:1|dash }}</td>{% endfor %}
+    <td>{{ r.running|dash }}</td><td>{% if r.e.letter %}<span class="badge text-bg-{{ r.e.letter|grade_class }}">{{ r.e.letter }}</span>{% else %}–{% endif %}</td>
+    <td><span class="badge text-bg-{{ r.attendance|rate_class }}">{{ r.attendance|pct }}</span></td></tr>
+  {% empty %}<tr><td colspan="9" class="text-muted">No students registered.</td></tr>{% endfor %}</tbody></table></div>
+  <div class="card-body small text-muted">The running mark is scaled to the assessments graded so far. At finalizing, a missing mark counts as 0.</div></div></div>
+<div class="col-xl-4">
+  {% if not section.grades_finalized %}
+  <div class="card mb-3"><div class="card-header">Add an assessment <span class="text-muted small">({{ weight_total|floatformat:0 }}% of 100% used)</span></div><div class="card-body">
+    <form method="post" action="{% url 'instructor:exam_create' section.pk %}">{% csrf_token %}{% for field in exam_form %}{% include "partials/field.html" %}{% endfor %}<button class="btn btn-primary btn-sm">Add</button></form></div></div>
+  {% endif %}
+  <div class="card"><div class="card-header">Recent attendance</div><ul class="list-group list-group-flush small">
+  {% for s in sessions %}<li class="list-group-item d-flex justify-content-between"><span>{{ s.date|date:"D d M" }} {{ s.topic }}</span>{% if not section.grades_finalized %}<a href="{% url 'instructor:attendance' section.pk %}?date={{ s.date|date:'Y-m-d' }}">Edit</a>{% endif %}</li>
+  {% empty %}<li class="list-group-item text-muted">None taken yet.</li>{% endfor %}</ul></div>
+</div></div>
+{% endblock %}
